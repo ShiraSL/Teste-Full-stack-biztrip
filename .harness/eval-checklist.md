@@ -13,4 +13,4 @@ Preencha com evidências reais antes da entrega final.
 | 7 | **Documentação** | Swagger/OpenAPI completo + `README.md` reproduzível do zero + Storybook buildado | `[x]` | Swagger conferido no Chrome; README testado em cópia limpa (API, seed e build do front); Storybook com 29 stories |
 | 8 | **Feedback de Usuário** | Toasts/inline para sucesso e erro em todas as ações (login, CRUD, switch, filtros) | `[x]` | Toasts em login, criar, editar, ativar e inativar; mensagens na tela para falhas de login, listagem e formulário |
 | 9 | **Testes automatizados** | Pest/PHPUnit (fluxos felizes + negativos + criptografia) e Vitest/RTL verdes | `[x]` | 53 testes PHPUnit (303 assertions) e 33 Vitest/RTL |
-| + | **Bônus extras** | Docker 1-comando, criptografia+máscara `password`, deploy front (+ API bônus) | `[ ]` parcial | Docker e criptografia prontos. **Pendente:** deploy do front (obrigatório na entrega) e da API |
+| + | **Bônus extras** | Docker 1-comando, criptografia+máscara `password`, deploy front (+ API bônus) | `[x]` | Docker, criptografia e deploy do front (Vercel) e da API (Render e Neon) |

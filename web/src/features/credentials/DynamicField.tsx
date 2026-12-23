@@ -13,7 +13,7 @@ interface DynamicFieldProps {
 export function DynamicField({ field, registration, error }: DynamicFieldProps) {
   const { parameter, hasStoredSecret } = field
   const { title, description, required, input_type: inputType } = parameter
-  const hint = hasStoredSecret ? `${description}. Deixe em branco para manter o valor atual.` : description
+  const hint = hasStoredSecret ? `${description}. O valor salvo não é exibido; deixe em branco para mantê-lo.` : description
 
   return (
     <Field id={`field-${field.key}`} label={title} required={required} hint={hint} error={error}>
@@ -25,6 +25,7 @@ export function DynamicField({ field, registration, error }: DynamicFieldProps) 
             <PasswordInput
               {...props}
               fieldName={title}
+              hasStoredValue={hasStoredSecret}
               autoComplete="new-password"
               placeholder={hasStoredSecret ? '••••••••' : undefined}
             />

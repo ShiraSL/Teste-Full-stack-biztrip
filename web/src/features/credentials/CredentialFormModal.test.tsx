@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { hotelParameters, makeCredential, makePage, makeProvider } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
@@ -150,6 +150,19 @@ describe('CredentialFormModal: edição', () => {
     ])
   })
 
+  it('só oferece mostrar o segredo salvo quando há um novo valor digitado', async () => {
+    const { actor } = await openEditForm()
+    const secret = screen.getByLabelText('Secret')
+    expect(screen.queryByRole('button', { name: 'Mostrar Secret' })).not.toBeInTheDocument()
+
+    await actor.type(secret, 'segredo-novo')
+    await actor.click(screen.getByRole('button', { name: 'Mostrar Secret' }))
+    expect(secret).toHaveAttribute('type', 'text')
+
+    await actor.clear(secret)
+    expect(screen.queryByRole('button', { name: 'Ocultar Secret' })).not.toBeInTheDocument()
+  })
+
   it('envia o segredo quando ele é alterado', async () => {
     const { actor, payloads } = await openEditForm()
 
@@ -183,5 +196,29 @@ describe('CredentialFormModal: edição', () => {
     expect(screen.getByLabelText('URL de callback')).toBeInvalid()
     expect(screen.getByLabelText('API Key')).toBeValid()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('reabre com os valores salvos mesmo antes de a lista ser atualizada', async () => {
+    const { actor } = await openEditForm()
+    const updated = {
+      ...storedCredential,
+      credential_values: storedCredential.credential_values.map((item) =>
+        item.uuid === 'value-key' ? { ...item, value: 'chave-nova' } : item,
+      ),
+    }
+    server.use(
+      http.put(`${API}/credentials/credential-1`, () => HttpResponse.json(updated)),
+      http.get(`${API}/credentials`, async () => {
+        await delay('infinite')
+
+        return HttpResponse.json(makePage([updated]))
+      }),
+    )
+
+    await actor.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await actor.click(screen.getByRole('button', { name: 'Editar Conta principal' }))
+
+    expect(await screen.findByLabelText('API Key')).toHaveValue('chave-nova')
   })
 })

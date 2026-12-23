@@ -4,6 +4,10 @@ Aplicação full stack para gerenciar as credenciais que uma agência de viagens
 criar, listar, editar, inativar e ativar (CRUIA). Os campos de cada fornecedor vêm do banco de dados, e um
 fornecedor novo não exige mudança de código na API nem no front-end.
 
+**No ar:** [aplicação](https://teste-full-stack-biztrip.vercel.app) e
+[Swagger](https://biztrip-api.onrender.com/api/documentation). Entre com `teste@biztrip.com.br` / `password`.
+A API dorme após 15 minutos sem uso, então o primeiro acesso pode levar cerca de um minuto.
+
 | Pasta | Conteúdo |
 | --- | --- |
 | `api/` | API REST em Laravel 13, Sanctum e PostgreSQL 16 |

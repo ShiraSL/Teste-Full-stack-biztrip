@@ -5,6 +5,7 @@ import type {
   CreateCredentialPayload,
   Credential,
   CredentialFilters,
+  CredentialPage,
   UpdateCredentialPayload,
 } from '../api/types'
 import { useToast } from '../components/toastContext'
@@ -58,6 +59,13 @@ export function useUpdateCredential() {
       updateCredential(uuid, payload),
     onSuccess: (credential) => {
       toast.success(`Credencial "${credential.description}" atualizada.`)
+      // Reabrir antes de a lista recarregar não pode trazer (e regravar) os valores antigos.
+      queryClient.setQueriesData<CredentialPage>(['credentials'], (page) =>
+        page && {
+          ...page,
+          data: page.data.map((item) => (item.credential_uuid === credential.credential_uuid ? credential : item)),
+        },
+      )
       void queryClient.invalidateQueries(['credentials'])
     },
   })

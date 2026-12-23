@@ -9,7 +9,7 @@ Atualize este arquivo ao iniciar e concluir cada fase. Só marque `[x]` após ro
 - [x] **F3 — Testes & Gates da API** (`pint --test`, `phpstan`, `artisan test`, `gate-contract.sh`, `gate-dynamic.sh`)
 - [x] **F4 — Front-end Base** (React 18 + TS + Vite + Stitches + Radix + Query v4 + RHF + Yup, Login + Listagem fiel a `wireframe_1.png`)
 - [x] **F5 — Modal Dinâmico CRUIA** (criação/edição fiel a `wireframe_2.png`, Yup dinâmico, erros `422` -> `setError`, Toasts)
-- [x] **F6 — Testes Front, Storybook, README & Rubrica Final** (`eslint`, `tsc --noEmit`, `vitest`, `vite build`, `build-storybook`, `verify-all.sh`); **deploy pendente**
+- [x] **F6 — Testes Front, Storybook, README & Rubrica Final** (`eslint`, `tsc --noEmit`, `vitest`, `vite build`, `build-storybook`, `verify-all.sh`); deploy no ar
 
 ## Log de Evidências
 | Data | Fase | Comando / Gate | Resultado | Observações |
@@ -35,4 +35,4 @@ Atualize este arquivo ao iniciar e concluir cada fase. Só marque `[x]` após ro
 | 2026-12-23 | F6 | `.harness/verify-all.sh` | exit 0 | Todos os gates; `jq` executado via container, pois falta no host |
 | 2026-12-23 | F6 | Storybook no Chrome | OK | 29 stories renderizadas sem erro |
 | 2026-12-23 | F6 | Instalação do zero em cópia limpa | exit 0 | `docker compose up --build --wait`, login 200, `npm ci` e build do front |
-| 2026-12-23 | F6 | Deploy | pendente | Depende das contas do responsável pelo projeto |
+| 2026-12-23 | F6 | Deploy na Vercel, Render e Neon | OK | Login, criar, editar, inativar, ativar e buscar conferidos no Chrome no site publicado |

@@ -54,6 +54,21 @@ describe('LoginPage', () => {
     expect(screen.getByText('Informe sua senha.')).toBeInTheDocument()
   })
 
+  it('mostra e oculta a senha digitada sem enviar o formulário', async () => {
+    const actor = renderApp({ authenticated: false })
+    const password = screen.getByLabelText('Senha')
+    await actor.type(password, 'password')
+    expect(password).toHaveAttribute('type', 'password')
+
+    await actor.click(screen.getByRole('button', { name: 'Mostrar senha' }))
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('password')
+
+    await actor.click(screen.getByRole('button', { name: 'Ocultar senha' }))
+    expect(password).toHaveAttribute('type', 'password')
+    expect(screen.queryByText('Informe seu e-mail.')).not.toBeInTheDocument()
+  })
+
   it('avisa quando a API está fora do ar', async () => {
     server.use(http.post(`${API}/login`, () => HttpResponse.error()))
     const actor = renderApp({ authenticated: false })

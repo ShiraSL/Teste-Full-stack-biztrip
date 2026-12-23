@@ -6,6 +6,7 @@ import { ApiError, errorMessage } from '../api/client'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { Input } from '../components/Input'
+import { PasswordInput } from '../components/PasswordInput'
 import { useToast } from '../components/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { styled } from '../styles/theme'
@@ -91,7 +92,14 @@ export function LoginPage() {
           {(control) => <Input {...control} type="email" autoComplete="username" {...register('email')} />}
         </Field>
         <Field id="password" label="Senha" error={errors.password?.message}>
-          {(control) => <Input {...control} type="password" autoComplete="current-password" {...register('password')} />}
+          {(control) => (
+            <PasswordInput
+              {...control}
+              fieldName="senha"
+              autoComplete="current-password"
+              {...register('password')}
+            />
+          )}
         </Field>
         <Button type="submit" fullWidth disabled={isSubmitting}>
           {isSubmitting ? 'Entrando…' : 'Entrar'}
