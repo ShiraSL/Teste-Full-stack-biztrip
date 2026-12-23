@@ -4,9 +4,6 @@ namespace App\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
-/**
- * Mantém o ID incremental interno e expõe a coluna `uuid` nas rotas.
- */
 trait HasPublicUuid
 {
     use HasUuids;

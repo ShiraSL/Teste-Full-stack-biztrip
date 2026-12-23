@@ -17,7 +17,6 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useProviders } from '../hooks/useProviders'
 import { styled } from '../styles/theme'
 
-/** O Radix Select não aceita valor vazio. */
 const ALL_PROVIDERS = 'all'
 
 const Layout = styled('div', { display: 'flex', flexDirection: 'column', height: '100dvh' })

@@ -7,15 +7,8 @@ use App\Models\CredentialParameter;
 use App\Support\Cnpj;
 use Illuminate\Support\Str;
 
-/**
- * Único ponto com as regras de valor por `input_type`.
- */
 class ParameterValueValidator
 {
-    /**
-     * Converte o valor recebido no formato persistido. Vazio vira null.
-     * Segredos preservam espaços, que podem fazer parte da senha.
-     */
     public function normalize(CredentialParameter $parameter, mixed $value): ?string
     {
         if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
@@ -32,9 +25,6 @@ class ParameterValueValidator
         return $parameter->input_type->isSecret() ? $value : $trimmed;
     }
 
-    /**
-     * Devolve a mensagem de erro, ou null quando o valor é válido.
-     */
     public function errorFor(CredentialParameter $parameter, mixed $value): ?string
     {
         if (is_bool($value) || is_array($value)) {

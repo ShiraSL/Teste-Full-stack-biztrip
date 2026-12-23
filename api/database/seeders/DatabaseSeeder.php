@@ -7,9 +7,6 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Dados mínimos do desafio. Pode ser executado várias vezes sem duplicar.
-     */
     public function run(): void
     {
         User::updateOrCreate(

@@ -22,8 +22,6 @@ class Credential extends Model
     use HasFactory, HasPublicUuid;
 
     /**
-     * Relações necessárias para montar a resposta da API sem N+1.
-     *
      * @var list<string>
      */
     public const RESPONSE_RELATIONS = ['provider', 'credentialValues.parameter'];
@@ -70,9 +68,6 @@ class Credential extends Model
             ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [self::likePattern($term)]));
     }
 
-    /**
-     * Escapa os curingas para que `%` e `_` sejam buscados literalmente.
-     */
     private static function likePattern(string $term): string
     {
         return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term)).'%';

@@ -343,8 +343,6 @@ class CredentialTest extends TestCase
     }
 
     /**
-     * Usa um fornecedor criado só no banco, o que também prova o dinamismo da API.
-     *
      * @return TestResponse<Response>
      */
     private function storeSingleParameter(string $type, mixed $value): TestResponse

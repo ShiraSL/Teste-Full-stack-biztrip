@@ -20,7 +20,6 @@ interface StateMessageProps {
   role?: 'alert' | 'status'
 }
 
-/** Usado nos estados vazio e de erro. */
 export function StateMessage({ title, description, action, role = 'status' }: StateMessageProps) {
   return (
     <Root role={role}>

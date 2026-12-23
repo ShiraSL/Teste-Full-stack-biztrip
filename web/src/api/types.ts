@@ -76,6 +76,5 @@ export interface CreateCredentialPayload {
 export interface UpdateCredentialPayload {
   description: string
   service_type: string
-  /** `uuid` é o de `credential_values`, não o do parâmetro. */
   credentials: { uuid: string; value: string | null }[]
 }

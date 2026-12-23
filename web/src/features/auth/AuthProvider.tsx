@@ -35,7 +35,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(response.user)
       },
       signOut: async () => {
-        // Sair funciona mesmo sem a API: o token local é descartado de qualquer forma.
         await logout().catch(() => undefined)
         endSession()
       },

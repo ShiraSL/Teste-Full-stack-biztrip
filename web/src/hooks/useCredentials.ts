@@ -27,14 +27,12 @@ export function useSetCredentialActive() {
       setCredentialActive(credential.credential_uuid, active),
     onSuccess: async (_, { credential, active }) => {
       toast.success(`Credencial "${credential.description}" ${active ? 'ativada' : 'inativada'}.`)
-      // Aguarda a lista para o switch só ser liberado já no estado novo.
       await queryClient.invalidateQueries(['credentials'])
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
 }
 
-/** Os erros são tratados pelo formulário, que sabe associá-los aos campos. */
 export function useCreateCredential() {
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -49,7 +47,6 @@ export function useCreateCredential() {
   })
 }
 
-/** Os erros são tratados pelo formulário, que sabe associá-los aos campos. */
 export function useUpdateCredential() {
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -59,7 +56,6 @@ export function useUpdateCredential() {
       updateCredential(uuid, payload),
     onSuccess: (credential) => {
       toast.success(`Credencial "${credential.description}" atualizada.`)
-      // Reabrir antes de a lista recarregar não pode trazer (e regravar) os valores antigos.
       queryClient.setQueriesData<CredentialPage>(['credentials'], (page) =>
         page && {
           ...page,

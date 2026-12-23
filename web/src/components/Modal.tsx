@@ -50,7 +50,6 @@ const CloseButton = styled(IconButton, {
 interface ModalProps {
   title: string
   onClose: () => void
-  /** Impede que um clique fora descarte o que foi digitado. */
   keepOpenOnOutsideClick?: boolean
   children: ReactNode
 }

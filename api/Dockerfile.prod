@@ -1,4 +1,3 @@
-# Imagem de produção. O contexto é a raiz do repositório, por causa de contracts/.
 FROM composer:2 AS vendor
 
 WORKDIR /app

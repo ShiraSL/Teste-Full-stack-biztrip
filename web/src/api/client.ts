@@ -5,7 +5,6 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1'
 export class ApiError extends Error {
   constructor(
     message: string,
-    /** 0 quando a API não respondeu. */
     readonly status: number,
     readonly errors: Record<string, string[]> = {},
   ) {
@@ -18,7 +17,6 @@ type UnauthorizedListener = () => void
 
 let onUnauthorized: UnauthorizedListener | null = null
 
-/** Registra o que fazer quando a API recusa o token de uma sessão aberta. */
 export function setUnauthorizedListener(listener: UnauthorizedListener | null): void {
   onUnauthorized = listener
 }

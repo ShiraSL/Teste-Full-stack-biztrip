@@ -1,6 +1,5 @@
 const FORMAT = /^\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}$/
 
-/** Módulo 11 com pesos de 2 a 9, da direita para a esquerda. */
 function checkDigit(digits: string): number {
   const sum = [...digits]
     .reverse()
@@ -10,7 +9,6 @@ function checkDigit(digits: string): number {
   return remainder < 2 ? 0 : 11 - remainder
 }
 
-/** Aceita o CNPJ numérico, com ou sem pontuação. Mesma regra de `App\Support\Cnpj` na API. */
 export function isCnpj(value: string): boolean {
   if (!FORMAT.test(value)) {
     return false
@@ -18,7 +16,6 @@ export function isCnpj(value: string): boolean {
 
   const cnpj = value.replace(/\D/g, '')
 
-  // Sequências como 00000000000000 passam no cálculo, mas não são CNPJs.
   if (new Set(cnpj).size === 1) {
     return false
   }
@@ -29,7 +26,6 @@ export function isCnpj(value: string): boolean {
   return cnpj === `${base}${firstDigit}${checkDigit(`${base}${firstDigit}`)}`
 }
 
-/** Aplica a pontuação ao que já foi digitado: `12345` vira `12.345`. Ignora o que não for número. */
 export function formatCnpj(value: string): string {
   const digits = value.replace(/\D/g, '').slice(0, 14)
 
@@ -40,7 +36,6 @@ export function formatCnpj(value: string): string {
   )
 }
 
-/** Formata o campo durante a digitação, mantendo o cursor depois do mesmo número. */
 export function formatCnpjInput(input: HTMLInputElement): void {
   const caret = input.selectionStart ?? input.value.length
   const typedBeforeCaret = input.value.slice(0, caret).replace(/\D/g, '').length

@@ -19,7 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
 
-        // O espaço em branco pode fazer parte de um segredo. Quem trata é o ParameterValueValidator.
         $middleware->trimStrings(except: ['parameters.*.value', 'credentials.*.value']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -68,7 +68,6 @@ const FieldSkeleton = styled('div', {
 const SkeletonGroup = styled('div', { display: 'flex', flexDirection: 'column', gap: '$6' })
 
 interface CredentialFormModalProps {
-  /** Ausente na criação. */
   credential?: Credential
   onClose: () => void
   onCreated?: () => void

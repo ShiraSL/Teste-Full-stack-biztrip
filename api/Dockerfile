@@ -6,14 +6,12 @@ RUN apk add --no-cache git unzip postgresql-libs icu-libs libzip \
     && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-# O padrão de 128M não basta para o PHPStan
 RUN echo 'memory_limit=1G' > /usr/local/etc/php/conf.d/biztrip.ini
 
 COPY docker-entrypoint.sh /usr/local/bin/biztrip-entrypoint
 
 RUN chmod +x /usr/local/bin/biztrip-entrypoint
 
-# HOME gravável para qualquer UID (cache do Composer e do Tinker)
 ENV HOME=/tmp PHP_CLI_SERVER_WORKERS=4
 
 WORKDIR /app

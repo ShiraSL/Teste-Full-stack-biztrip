@@ -22,8 +22,6 @@ return new class extends Migration
     }
 
     /**
-     * O Laravel não altera colunas enum no PostgreSQL, onde elas são um varchar com CHECK.
-     *
      * @param  list<string>  $types
      */
     private function allowOnly(array $types): void

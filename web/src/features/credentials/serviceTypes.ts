@@ -5,7 +5,6 @@ interface ServiceTypeDisplay {
   Icon: LucideIcon
 }
 
-/** Só apresentação: um tipo novo no banco funciona sem estar aqui, com o ícone genérico. */
 const KNOWN_SERVICE_TYPES = new Map<string, ServiceTypeDisplay>([
   ['airway', { label: 'Aéreo', Icon: Plane }],
   ['hotel', { label: 'Hotel', Icon: BedDouble }],

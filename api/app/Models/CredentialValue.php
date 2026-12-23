@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Crypt;
 
 /**
- * `value` guarda o conteúdo bruto do banco. Use plainValue() e setPlainValue().
- *
  * @property-read CredentialParameter $parameter
  */
 #[Hidden(['value'])]
@@ -39,9 +37,6 @@ class CredentialValue extends Model
         return $this->belongsTo(CredentialParameter::class, 'credential_parameter_id');
     }
 
-    /**
-     * Exige o parâmetro associado, que define se o valor é criptografado.
-     */
     public function setPlainValue(?string $plainValue): static
     {
         $isEncrypted = $plainValue !== null && $this->parameter->input_type->isSecret();

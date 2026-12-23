@@ -102,7 +102,6 @@ export function CredentialCard({ credential, isUpdating = false, onActiveChange,
             onCheckedChange={onActiveChange}
             aria-label={`Credencial ${description} ativa`}
           />
-          {/* A key recria o texto para o fade rodar a cada troca. */}
           <Status key={String(active)} aria-hidden>
             {active ? 'Ativo' : 'Inativo'}
           </Status>

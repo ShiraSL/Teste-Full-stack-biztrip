@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\DB;
 class CredentialService
 {
     /**
-     * Cria uma linha para cada parâmetro do fornecedor. Os não informados ficam
-     * com null, para que possam ser preenchidos depois na edição (ADR-07).
-     *
      * @param  array{description: string, service_type: string}  $attributes
      * @param  array<int, string|null>  $valuesByParameterId
      */
@@ -31,8 +28,6 @@ class CredentialService
     }
 
     /**
-     * Altera apenas os atributos e valores informados.
-     *
      * @param  array{description?: string, service_type?: string}  $attributes
      * @param  array<int, string|null>  $valuesByCredentialValueId
      */

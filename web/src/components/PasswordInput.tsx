@@ -11,9 +11,7 @@ const Root = styled('div', {
 })
 
 interface PasswordInputProps extends Omit<ComponentPropsWithoutRef<typeof Input>, 'type'> {
-  /** Nome do campo, usado no rótulo do botão de mostrar e ocultar. */
   fieldName: string
-  /** O valor salvo nunca chega ao navegador: o botão só aparece quando há texto digitado para revelar. */
   hasStoredValue?: boolean
 }
 

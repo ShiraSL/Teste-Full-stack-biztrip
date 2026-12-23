@@ -14,7 +14,6 @@ function createQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,
-        // Repetir só ajuda em falhas do servidor; 401, 404 e 422 dariam o mesmo resultado.
         retry: (failures, error) => failures < 1 && error instanceof ApiError && error.status >= 500,
       },
     },

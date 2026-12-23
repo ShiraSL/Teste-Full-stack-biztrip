@@ -12,15 +12,12 @@ export interface CredentialFormValues {
   provider: string
   description: string
   service_type: string
-  /** Valores dinâmicos, indexados por DynamicFormField.key. */
   values: Record<string, string>
 }
 
 export interface DynamicFormField {
-  /** UUID do parâmetro na criação e do valor (`credential_values`) na edição. */
   key: string
   parameter: CredentialParameter
-  /** Já existe um segredo salvo: deixar o campo vazio o mantém. */
   hasStoredSecret: boolean
 }
 
@@ -44,14 +41,12 @@ export function initialValues(credential?: Credential): CredentialFormValues {
     values: Object.fromEntries(
       (credential?.credential_values ?? []).map(({ uuid, value, parameter }) => [
         uuid,
-        // O segredo salvo nunca vai para o campo; a API só devolve a máscara.
         parameter.input_type === 'password' ? '' : (value ?? ''),
       ]),
     ),
   }
 }
 
-/** Equivale ao is_numeric do PHP, usado pela API. */
 const NUMERIC = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@.]+$/
 
@@ -102,7 +97,6 @@ const isFilled = (value: string | undefined): value is string => value !== undef
 
 const valueOrNull = (value: string | undefined): string | null => (isFilled(value) ? value : null)
 
-/** `sentKeys` segue a ordem enviada, para localizar o campo de um erro como `parameters.0.value`. */
 interface Submission<Payload> {
   payload: Payload
   sentKeys: string[]
@@ -144,7 +138,6 @@ export function toUpdateSubmission(
 
 type FormErrorPath = 'description' | 'service_type' | `values.${string}`
 
-/** Traduz as chaves do `422` da API para os campos do formulário. */
 export function mapApiErrors(errors: Record<string, string[]>, sentKeys: string[]) {
   const fieldErrors: { path: FormErrorPath; message: string }[] = []
   const otherMessages: string[] = []

@@ -7,7 +7,6 @@ import { ToastContext, type ToastApi } from './toastContext'
 
 const Viewport = styled(RadixToast.Viewport, {
   position: 'fixed',
-  // Acima do rodapé, para não cobrir as ações do cabeçalho.
   bottom: 96,
   right: '$space$4',
   zIndex: '$toast',
@@ -42,7 +41,6 @@ const Root = styled(RadixToast.Root, {
 
 const Message = styled(RadixToast.Description, { flex: 1, fontSize: '$sm' })
 
-/** Mais que isso cobre o formulário no celular. */
 const MAX_VISIBLE = 2
 
 interface ToastItem {

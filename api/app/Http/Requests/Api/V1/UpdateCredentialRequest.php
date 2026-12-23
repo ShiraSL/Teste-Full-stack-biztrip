@@ -89,9 +89,6 @@ class UpdateCredentialRequest extends FormRequest
         return $this->valuesByCredentialValueId;
     }
 
-    /**
-     * A máscara reenviada pelo cliente significa "não alterar" (ADR-06).
-     */
     private function keepsStoredSecret(CredentialValue $credentialValue, mixed $value): bool
     {
         return $credentialValue->parameter->input_type->isSecret()

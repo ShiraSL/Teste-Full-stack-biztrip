@@ -3,7 +3,6 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from './server'
 
-// O jsdom não implementa estas APIs, usadas pelo Radix UI.
 Element.prototype.hasPointerCapture = () => false
 Element.prototype.releasePointerCapture = () => undefined
 Element.prototype.scrollIntoView = () => undefined

@@ -74,7 +74,6 @@ export function Select({ value, options, onValueChange, placeholder, disabled, .
   return (
     <RadixSelect.Root
       value={value}
-      // Dentro de um <form>, o Radix emite '' quando as opções mudam; não é uma escolha do usuário.
       onValueChange={(next) => next !== '' && onValueChange(next)}
       disabled={disabled}
     >

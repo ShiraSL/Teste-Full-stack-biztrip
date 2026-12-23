@@ -49,7 +49,6 @@ export function DynamicField({ field, registration, error }: DynamicFieldProps) 
           )
         }
 
-        // type="number" apagaria um valor como "abc" antes da validação, escondendo o erro real.
         return inputType === 'number' ? (
           <Input {...props} type="text" inputMode="decimal" autoComplete="off" />
         ) : (

@@ -36,47 +36,47 @@ flowchart TD
 
 ```text
 biztrip-credentials/
-├── AGENTS.md                        # Contexto curto + hard guardrails para qualquer agente
-├── docker-compose.yml               # api (porta 3000) + postgres + opcional web
-├── README.md                        # Guia completo de execução, decisões e arquitetura
+├── AGENTS.md
+├── docker-compose.yml
+├── README.md
 ├── contracts/
-│   └── openapi.yaml                 # Fonte única do contrato HTTP/JSON
+│   └── openapi.yaml
 ├── .specs/
-│   ├── 01-sdd-biztrip.md            # SDD completo (cópia/link no repo)
-│   └── task-status.md               # Checklist vivo atualizado a cada fase
+│   ├── 01-sdd-biztrip.md
+│   └── task-status.md
 ├── .harness/
-│   ├── verify-all.sh                # Roda todos os gates em sequência
-│   ├── gate-contract.sh             # Verifica porta 3000, rotas, status HTTP e shapes JSON
-│   ├── gate-dynamic.sh              # Insere 4º fornecedor no DB e prova zero hardcode
-│   └── eval-checklist.md            # Rubrica dos 9 critérios Biztrip
+│   ├── verify-all.sh
+│   ├── gate-contract.sh
+│   ├── gate-dynamic.sh
+│   └── eval-checklist.md
 ├── docs/
 │   ├── wireframes/
 │   │   ├── wireframe_1.png
 │   │   └── wireframe_2.png
-│   └── adr/                         # ADRs extraídos do SDD (ADR-01..ADR-11)
-├── api/                             # Laravel (PHP) + Sanctum + Pest/PHPUnit + OpenAPI
+│   └── adr/
+├── api/
 │   ├── app/
 │   │   ├── Http/Controllers/Api/V1/
 │   │   ├── Http/Requests/Api/V1/
 │   │   ├── Http/Resources/Api/V1/
 │   │   ├── Models/
-│   │   ├── Services/                # CredentialService, ParameterValueValidator
+│   │   ├── Services/
 │   │   └── Exceptions/
 │   ├── database/migrations/
 │   ├── database/seeders/
 │   └── tests/Feature/Api/V1/
-└── web/                             # React 18 + TS + Vite + Stitches + Radix + Query v4
+└── web/
     ├── .storybook/
     └── src/
-        ├── api/                     # client HTTP, interceptors, endpoints tipados
-        ├── styles/                  # stitches.config.ts, globalStyles.ts
-        ├── components/              # Button, Input, Badge, Modal, Switch, Toast...
+        ├── api/
+        ├── styles/
+        ├── components/
         ├── features/
         │   ├── auth/
-        │   └── credentials/         # CredentialCard, CredentialFormModal, DynamicField...
-        ├── hooks/                   # useProviders, useProviderParameters, useCredentials...
-        ├── pages/                   # LoginPage, CredentialsPage
-        └── test/                    # setup Vitest/RTL + MSW handlers
+        │   └── credentials/
+        ├── hooks/
+        ├── pages/
+        └── test/
 ```
 
 ---

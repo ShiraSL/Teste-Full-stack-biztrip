@@ -57,11 +57,15 @@ Usuário de teste: `teste@biztrip.com.br` / `password`.
 O seed cria o usuário de teste e os fornecedores Voa Brasil, Hotel Prime e Rodoviária Já. Ele roda sempre que a
 API sobe, sem duplicar registros, e devolve esses dados aos valores originais.
 
-```bash
-# Recriar o banco do zero (apaga as credenciais cadastradas)
-docker compose exec api php artisan migrate:fresh --seed
+Para recriar o banco do zero, apagando as credenciais cadastradas:
 
-# Opcional: 15 credenciais fictícias para ver a paginação
+```bash
+docker compose exec api php artisan migrate:fresh --seed
+```
+
+Para criar 15 credenciais fictícias e ver a paginação (opcional):
+
+```bash
 docker compose exec api php artisan db:seed --class=DemoCredentialsSeeder
 ```
 
@@ -94,25 +98,33 @@ A `APP_KEY` criptografa os segredos salvos. Se ela for trocada, eles não poder�
 
 ## Testes e qualidade
 
+API:
+
 ```bash
-# API
 docker compose exec api php artisan test
 docker compose exec api ./vendor/bin/pint --test
 docker compose exec api ./vendor/bin/phpstan analyse
+```
 
-# Front-end, dentro de web/
+Front-end, dentro de `web/`:
+
+```bash
 npm test -- --run
 npm run lint
 npm run typecheck
 npm run build
 npm run build-storybook
+```
 
-# Tudo, incluindo contrato e dinamismo contra a API no ar (requer jq)
+Tudo, incluindo contrato e dinamismo contra a API no ar (requer `jq`):
+
+```bash
 ./.harness/verify-all.sh
 ```
 
-Os testes da API usam SQLite em memória e não tocam no banco de desenvolvimento. Já o `gate-contract.sh` cria uma
-credencial chamada "Gate Contract Updated" nesse banco a cada execução.
+Os testes da API usam SQLite em memória e não tocam no banco de desenvolvimento. Para isso continuar valendo, defina
+as variáveis `DB_*` só no `api/.env`, nunca no `docker-compose.yml`. Já o `gate-contract.sh` cria uma credencial
+chamada "Gate Contract Updated" nesse banco a cada execução.
 
 ## Deploy
 

@@ -73,20 +73,16 @@ TOKEN=$(curl -s -H "Accept: application/json" -H "Content-Type: application/json
   "$BASE_URL/login" | jq -r '.token.value')
 AUTH=(-H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN")
 
-# 1. Listagem filtrando novo service_type=rental
 curl -sf "${AUTH[@]}" "$BASE_URL/providers?service_type=rental" | jq -e ".data[] | select(.uuid == \"$PROVIDER_UUID\")" >/dev/null || fail "Novo fornecedor não apareceu em GET /providers?service_type=rental"
 
-# 2. Parâmetros dinâmicos
 NUM_PARAM=$(curl -sf "${AUTH[@]}" "$BASE_URL/credentials/providers/$PROVIDER_UUID/parameters" | jq -r '.data.parameters[] | select(.input_type == "number") | .uuid')
 [[ -n "$NUM_PARAM" ]] || fail "Parâmetro dinâmico 'number' não retornou na API"
 
-# 3. Validação dinâmica number -> 422
 STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${AUTH[@]}" \
   -d "{\"description\":\"LocaFast inválida\",\"service_type\":\"rental\",\"parameters\":[{\"credential_parameter_uuid\":\"$NUM_PARAM\",\"value\":\"nao-numero\"}]}" \
   "$BASE_URL/credentials/providers/$PROVIDER_UUID")
 [[ "$STATUS" == "422" ]] || fail "Deveria rejeitar string não numérica com 422, veio $STATUS"
 
-# 4. Criação dinâmica válida -> 201
 CREATE_OUT=$(curl -s -w "\n%{http_code}" -X POST "${AUTH[@]}" \
   -d "{\"description\":\"LocaFast principal\",\"service_type\":\"rental\",\"parameters\":[{\"credential_parameter_uuid\":\"$NUM_PARAM\",\"value\":\"12345\"}]}" \
   "$BASE_URL/credentials/providers/$PROVIDER_UUID")
@@ -95,7 +91,6 @@ BODY=$(echo "$CREATE_OUT" | sed '$d')
 [[ "$STATUS" == "201" ]] || fail "POST dinâmico deveria retornar 201, veio $STATUS ($BODY)"
 CRED_UUID=$(echo "$BODY" | jq -r '.credential_uuid')
 
-# 5. Inativar e ativar -> 204
 [[ "$(curl -s -o /dev/null -w "%{http_code}" -X PATCH "${AUTH[@]}" "$BASE_URL/credentials/$CRED_UUID/inactive")" == "204" ]] || fail "PATCH inactive falhou"
 [[ "$(curl -s -o /dev/null -w "%{http_code}" -X PATCH "${AUTH[@]}" "$BASE_URL/credentials/$CRED_UUID/active")" == "204" ]] || fail "PATCH active falhou"
 

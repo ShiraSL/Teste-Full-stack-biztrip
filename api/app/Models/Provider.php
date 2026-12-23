@@ -49,8 +49,6 @@ class Provider extends Model
     }
 
     /**
-     * Tipo principal seguido dos tipos adicionais cadastrados.
-     *
      * @return list<string>
      */
     public function supportedServiceTypes(): array

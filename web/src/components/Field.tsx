@@ -28,7 +28,6 @@ interface FieldProps {
   required?: boolean
   hint?: string
   error?: string
-  /** Recebe os atributos que ligam o controle ao rótulo, à ajuda e ao erro. */
   children: (control: FieldControlProps) => ReactNode
 }
 

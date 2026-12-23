@@ -6,7 +6,6 @@ import { makeCredential, makePage } from '../test/fixtures'
 import { renderApp } from '../test/renderApp'
 import { API, server } from '../test/server'
 
-/** Responde a listagem e registra as queries recebidas. */
 function trackList(respond: (query: URLSearchParams) => ReturnType<typeof makePage>) {
   const queries: string[] = []
   server.use(

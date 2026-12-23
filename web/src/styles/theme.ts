@@ -1,6 +1,5 @@
 import { createStitches } from '@stitches/react'
 
-/** Cores medidas em docs/wireframes. */
 export const { styled, css, globalCss, keyframes, theme } = createStitches({
   theme: {
     colors: {

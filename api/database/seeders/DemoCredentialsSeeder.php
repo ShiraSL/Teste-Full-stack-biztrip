@@ -9,10 +9,6 @@ use App\Models\Provider;
 use App\Services\CredentialService;
 use Illuminate\Database\Seeder;
 
-/**
- * Opcional: 15 credenciais fictícias para ver a paginação.
- * Uso: php artisan db:seed --class=DemoCredentialsSeeder
- */
 class DemoCredentialsSeeder extends Seeder
 {
     private const TOTAL = 15;

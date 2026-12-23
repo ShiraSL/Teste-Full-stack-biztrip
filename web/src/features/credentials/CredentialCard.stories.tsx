@@ -23,7 +23,6 @@ export const Road: Story = { args: { credential: makeCredential({ service_type: 
 
 export const Rental: Story = { args: { credential: makeCredential({ service_type: 'rental' }) } }
 
-/** Tipo cadastrado só no banco: usa o ícone genérico, sem exigir código. */
 export const UnknownServiceType: Story = { args: { credential: makeCredential({ service_type: 'cruzeiro' }) } }
 
 export const Inactive: Story = { args: { credential: makeCredential({ active: false }) } }
