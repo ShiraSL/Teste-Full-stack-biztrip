@@ -11,7 +11,8 @@ const Root = styled(RadixSwitch.Root, {
   borderRadius: '$full',
   backgroundColor: '$background',
   cursor: 'pointer',
-  transition: 'background-color 150ms, border-color 150ms',
+  transition: 'background-color 300ms ease, border-color 300ms ease, opacity 300ms ease',
+  '@reducedMotion': { transition: 'none' },
 
   '&[data-state="checked"]': { borderColor: '$primary', backgroundColor: '$primarySoft' },
   '&:focus-visible': { outline: '2px solid $colors$primary', outlineOffset: 2 },
@@ -27,7 +28,7 @@ const Thumb = styled(RadixSwitch.Thumb, {
   borderRadius: '$full',
   color: 'transparent',
   backgroundColor: '$textMuted',
-  transition: 'transform 150ms',
+  transition: 'transform 300ms ease, background-color 300ms ease, color 300ms ease',
   '@reducedMotion': { transition: 'none' },
 
   '&[data-state="checked"]': {

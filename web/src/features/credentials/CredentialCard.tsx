@@ -3,8 +3,10 @@ import type { Credential } from '../../api/types'
 import { IconButton } from '../../components/Button'
 import { Switch } from '../../components/Switch'
 import { Tooltip } from '../../components/Tooltip'
-import { styled } from '../../styles/theme'
+import { keyframes, styled } from '../../styles/theme'
 import { serviceTypeDisplay } from './serviceTypes'
+
+const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 
 const Card = styled('article', {
   display: 'grid',
@@ -16,7 +18,9 @@ const Card = styled('article', {
   border: '2px solid $primary',
   borderRadius: '$md',
   backgroundColor: '$surface',
+  transition: 'border-color 300ms ease',
 
+  '@reducedMotion': { transition: 'none' },
   '@mobile': { gridTemplateColumns: 'minmax(0, 1fr)', gap: '$3' },
 
   variants: {
@@ -42,6 +46,8 @@ const Status = styled('span', {
   color: '$textStrong',
   fontSize: '$xs',
   fontWeight: '$bold',
+  animation: `${fadeIn} 300ms ease`,
+  '@reducedMotion': { animation: 'none' },
 })
 
 const IconHolder = styled('span', {
@@ -96,7 +102,10 @@ export function CredentialCard({ credential, isUpdating = false, onActiveChange,
             onCheckedChange={onActiveChange}
             aria-label={`Credencial ${description} ativa`}
           />
-          <Status aria-hidden>{active ? 'Ativo' : 'Inativo'}</Status>
+          {/* A key recria o texto para o fade rodar a cada troca. */}
+          <Status key={String(active)} aria-hidden>
+            {active ? 'Ativo' : 'Inativo'}
+          </Status>
         </SwitchGroup>
       </Actions>
     </Card>
