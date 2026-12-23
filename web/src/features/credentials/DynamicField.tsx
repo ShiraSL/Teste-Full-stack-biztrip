@@ -1,0 +1,43 @@
+import type { UseFormRegisterReturn } from 'react-hook-form'
+import { Field } from '../../components/Field'
+import { Input } from '../../components/Input'
+import { PasswordInput } from '../../components/PasswordInput'
+import type { DynamicFormField } from './credentialForm'
+
+interface DynamicFieldProps {
+  field: DynamicFormField
+  registration: UseFormRegisterReturn
+  error?: string
+}
+
+export function DynamicField({ field, registration, error }: DynamicFieldProps) {
+  const { parameter, hasStoredSecret } = field
+  const { title, description, required, input_type: inputType } = parameter
+  const hint = hasStoredSecret ? `${description}. Deixe em branco para manter o valor atual.` : description
+
+  return (
+    <Field id={`field-${field.key}`} label={title} required={required} hint={hint} error={error}>
+      {(control) => {
+        const props = { ...control, ...registration, tall: true, 'aria-required': required }
+
+        if (inputType === 'password') {
+          return (
+            <PasswordInput
+              {...props}
+              fieldName={title}
+              autoComplete="new-password"
+              placeholder={hasStoredSecret ? '••••••••' : undefined}
+            />
+          )
+        }
+
+        // type="number" apagaria um valor como "abc" antes da validação, escondendo o erro real.
+        return inputType === 'number' ? (
+          <Input {...props} type="text" inputMode="decimal" autoComplete="off" />
+        ) : (
+          <Input {...props} type={inputType} autoComplete="off" />
+        )
+      }}
+    </Field>
+  )
+}

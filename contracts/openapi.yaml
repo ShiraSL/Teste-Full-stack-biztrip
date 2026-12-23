@@ -1,0 +1,579 @@
+openapi: 3.0.3
+info:
+  title: Biztrip — API de Credenciais
+  version: 1.0.0
+  description: |
+    Contrato da API de gerenciamento dinâmico de credenciais de fornecedores (CRUIA).
+
+    Assimetrias intencionais, que não devem ser padronizadas:
+    - Sem wrapper `data`: login, criação, consulta e edição de credencial.
+    - Com wrapper `data`: fornecedores, parâmetros e listagem de credenciais (esta também com `meta`).
+    - `POST` recebe `parameters[].credential_parameter_uuid`; `PUT` recebe `credentials[].uuid`.
+  license:
+    name: Proprietary
+    url: https://biztrip.com.br
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Ambiente local
+security:
+  - bearerAuth: []
+tags:
+  - name: Autenticação
+    description: Login e sessão por token Bearer
+  - name: Fornecedores
+    description: Fornecedores e seus parâmetros dinâmicos
+  - name: Credenciais
+    description: Ciclo CRUIA das credenciais
+
+paths:
+  /login:
+    post:
+      tags: [Autenticação]
+      operationId: login
+      summary: Autentica o usuário e devolve um token Bearer (Req 1)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Autenticado. Resposta sem wrapper `data`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: E-mail ou senha incorretos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: Credenciais inválidas.
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Mais de 10 tentativas por minuto para o mesmo e-mail e IP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /logout:
+    post:
+      tags: [Autenticação]
+      operationId: logout
+      summary: Revoga o token atual (extra, ADR-10)
+      responses:
+        '204':
+          description: Token revogado
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /me:
+    get:
+      tags: [Autenticação]
+      operationId: me
+      summary: Devolve o usuário autenticado (extra, ADR-10)
+      responses:
+        '200':
+          description: Usuário autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /providers:
+    get:
+      tags: [Fornecedores]
+      operationId: listProviders
+      summary: Lista os fornecedores (Req 2)
+      parameters:
+        - name: service_type
+          in: query
+          description: Filtra fornecedores que suportam o tipo de serviço
+          schema:
+            type: string
+          example: hotel
+      responses:
+        '200':
+          description: Fornecedores, com wrapper `data`
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Provider'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /credentials/providers/{provider}/parameters:
+    parameters:
+      - $ref: '#/components/parameters/ProviderUuid'
+    get:
+      tags: [Fornecedores]
+      operationId: listProviderParameters
+      summary: Lista tipos de serviço e parâmetros do fornecedor (Req 3)
+      description: Os parâmetros vêm do banco, na ordem em que o formulário deve exibi-los.
+      responses:
+        '200':
+          description: Parâmetros, com wrapper `data`
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [service_types, parameters]
+                    properties:
+                      service_types:
+                        type: array
+                        items:
+                          type: string
+                        example: [hotel]
+                      parameters:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Parameter'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /credentials/providers/{provider}:
+    parameters:
+      - $ref: '#/components/parameters/ProviderUuid'
+    post:
+      tags: [Credenciais]
+      operationId: createCredential
+      summary: Cadastra uma credencial para o fornecedor (Req 4)
+      description: |
+        Todo parâmetro com `required: true` deve ser enviado com valor não vazio. Cada
+        `credential_parameter_uuid` deve pertencer ao fornecedor da rota e não pode se repetir.
+        Parâmetros opcionais omitidos voltam em `credential_values` com `value: null`, e podem ser
+        preenchidos depois pelo `PUT` (ADR-07).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCredentialRequest'
+      responses:
+        '201':
+          description: Credencial criada. Resposta sem wrapper `data`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credential'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /credentials:
+    get:
+      tags: [Credenciais]
+      operationId: listCredentials
+      summary: Lista credenciais, 10 por página (Req 5)
+      description: Ordenação por criação decrescente. Os filtros são combináveis.
+      parameters:
+        - name: name
+          in: query
+          description: Busca parcial em `description`, sem diferenciar maiúsculas
+          schema:
+            type: string
+        - name: provider
+          in: query
+          description: Busca parcial no nome do fornecedor, sem diferenciar maiúsculas
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Página de credenciais, com `data` e `meta`
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Credential'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /credentials/{credential}:
+    parameters:
+      - $ref: '#/components/parameters/CredentialUuid'
+    get:
+      tags: [Credenciais]
+      operationId: showCredential
+      summary: Consulta uma credencial (Req 6)
+      responses:
+        '200':
+          description: Credencial. Resposta sem wrapper `data`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credential'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Credenciais]
+      operationId: updateCredential
+      summary: Edita uma credencial (Req 7)
+      description: |
+        `credentials[].uuid` é o `credential_values.uuid`, e deve pertencer à credencial da rota
+        sem repetição. Para valores `password`, omitir o item ou reenviar a máscara `••••••••`
+        preserva o segredo atual (ADR-06).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCredentialRequest'
+      responses:
+        '200':
+          description: Credencial atualizada. Resposta sem wrapper `data`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credential'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /credentials/{credential}/inactive:
+    parameters:
+      - $ref: '#/components/parameters/CredentialUuid'
+    patch:
+      tags: [Credenciais]
+      operationId: inactivateCredential
+      summary: Inativa uma credencial, de forma idempotente (Req 8)
+      responses:
+        '204':
+          description: Credencial inativa. Sem corpo.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /credentials/{credential}/active:
+    parameters:
+      - $ref: '#/components/parameters/CredentialUuid'
+    patch:
+      tags: [Credenciais]
+      operationId: activateCredential
+      summary: Ativa uma credencial, de forma idempotente (Req 9)
+      responses:
+        '204':
+          description: Credencial ativa. Sem corpo.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token do Laravel Sanctum obtido em `POST /login`
+
+  parameters:
+    ProviderUuid:
+      name: provider
+      in: path
+      required: true
+      description: UUID do fornecedor. UUID malformado ou inexistente devolve 404.
+      schema:
+        type: string
+        format: uuid
+    CredentialUuid:
+      name: credential
+      in: path
+      required: true
+      description: UUID da credencial. UUID malformado ou inexistente devolve 404.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Unauthenticated:
+      description: Token ausente ou inválido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Unauthenticated.
+    NotFound:
+      description: Recurso inexistente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Recurso não encontrado.
+    ValidationError:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: teste@biztrip.com.br
+        password:
+          type: string
+          format: password
+          example: password
+
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: object
+          required: [type, value, created_at]
+          properties:
+            type:
+              type: string
+              enum: [Bearer]
+            value:
+              type: string
+              example: 1|q8XzN2...
+            created_at:
+              type: string
+              format: date-time
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      required: [uuid, name, email]
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Usuário Teste
+        email:
+          type: string
+          format: email
+
+    Provider:
+      type: object
+      required: [uuid, name, slug, logo, service_type, active]
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Hotel Prime
+        slug:
+          type: string
+          example: hotel-prime
+        logo:
+          type: string
+          example: https://example.com/hotel-prime.png
+        service_type:
+          type: string
+          description: Tipo principal. Valor livre, definido no banco.
+          example: hotel
+        active:
+          type: boolean
+
+    Parameter:
+      type: object
+      required: [uuid, title, description, input_type, required]
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        title:
+          type: string
+          example: API Key
+        description:
+          type: string
+          example: Chave de acesso fornecida pelo hotel
+        input_type:
+          $ref: '#/components/schemas/InputType'
+        required:
+          type: boolean
+
+    InputType:
+      type: string
+      enum: [text, password, number, email, url]
+
+    CreateCredentialRequest:
+      type: object
+      required: [description, service_type, parameters]
+      properties:
+        description:
+          type: string
+          maxLength: 255
+          example: Hotel Prime - conta principal
+        service_type:
+          type: string
+          description: Deve estar em `service_types` do fornecedor
+          example: hotel
+        parameters:
+          type: array
+          items:
+            type: object
+            required: [credential_parameter_uuid, value]
+            properties:
+              credential_parameter_uuid:
+                type: string
+                format: uuid
+              value:
+                type: string
+                nullable: true
+                description: Validado conforme o `input_type` do parâmetro
+
+    UpdateCredentialRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 255
+          example: Hotel Prime - conta reserva
+        service_type:
+          type: string
+          description: Deve estar em `service_types` do fornecedor
+          example: hotel
+        credentials:
+          type: array
+          items:
+            type: object
+            required: [uuid, value]
+            properties:
+              uuid:
+                type: string
+                format: uuid
+                description: UUID do item em `credential_values`
+              value:
+                type: string
+                nullable: true
+                description: Validado conforme o `input_type` do parâmetro
+
+    CredentialValue:
+      type: object
+      required: [uuid, name, value, parameter]
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: Título do parâmetro
+          example: API Key
+        value:
+          type: string
+          nullable: true
+          description: Valores `password` são devolvidos como `••••••••`. É `null` quando o opcional não foi preenchido.
+          example: minha-api-key
+        parameter:
+          $ref: '#/components/schemas/Parameter'
+
+    Credential:
+      type: object
+      required: [credential_uuid, description, service_type, active, provider, credential_values]
+      properties:
+        credential_uuid:
+          type: string
+          format: uuid
+        description:
+          type: string
+          example: Hotel Prime - conta principal
+        service_type:
+          type: string
+          example: hotel
+        active:
+          type: boolean
+        provider:
+          $ref: '#/components/schemas/Provider'
+        credential_values:
+          type: array
+          items:
+            $ref: '#/components/schemas/CredentialValue'
+
+    PaginationMeta:
+      type: object
+      required: [current_page, last_page, per_page, total]
+      properties:
+        current_page:
+          type: integer
+          example: 1
+        last_page:
+          type: integer
+          example: 3
+        per_page:
+          type: integer
+          enum: [10]
+        total:
+          type: integer
+          example: 25
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+          example: Os dados informados são inválidos.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            parameters.0.value:
+              - O campo Código da agência deve ser um número válido.
