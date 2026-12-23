@@ -47,6 +47,22 @@ async function openEditForm() {
   return { actor, payloads }
 }
 
+describe('CredentialFormModal: sessão expirada', () => {
+  it('mostra um único aviso ao salvar', async () => {
+    const { actor } = await openEditForm()
+    server.use(
+      http.put(`${API}/credentials/credential-1`, () =>
+        HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
+      ),
+    )
+
+    await actor.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(await screen.findByText('Sua sessão expirou. Entre novamente.')).toBeInTheDocument()
+    expect(screen.queryByText('Unauthenticated.')).not.toBeInTheDocument()
+  })
+})
+
 describe('CredentialFormModal: criação', () => {
   it('troca os campos conforme o fornecedor e descarta os valores anteriores', async () => {
     const actor = await openCreateForm()

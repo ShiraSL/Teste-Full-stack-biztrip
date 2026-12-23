@@ -242,6 +242,45 @@ class CredentialTest extends TestCase
             ->assertJsonPath('credential_values.0.value', '12.345.678/0001-90');
     }
 
+    public function test_provider_without_parameters_can_have_a_credential(): void
+    {
+        $provider = Provider::factory()->create(['service_type' => 'rental']);
+
+        $uuid = $this->postJson("/api/v1/credentials/providers/{$provider->uuid}", [
+            'description' => 'Sem parâmetros',
+            'service_type' => 'rental',
+            'parameters' => [],
+        ])->assertCreated()->assertJsonPath('credential_values', [])->json('credential_uuid');
+
+        $this->putJson("/api/v1/credentials/{$uuid}", ['description' => 'Editada', 'credentials' => []])
+            ->assertOk()
+            ->assertJsonPath('description', 'Editada');
+    }
+
+    public function test_store_requires_each_required_parameter_when_the_list_is_empty(): void
+    {
+        $this->postJson("/api/v1/credentials/providers/{$this->hotel->uuid}", [
+            'description' => 'Vazia',
+            'service_type' => 'hotel',
+            'parameters' => [],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.parameters', ['O campo API Key é obrigatório.', 'O campo Secret é obrigatório.']);
+    }
+
+    public function test_inactive_provider_rejects_new_credentials_and_keeps_existing_ones_editable(): void
+    {
+        $uuid = $this->storeHotelCredential()->assertCreated()->json('credential_uuid');
+        $this->hotel->update(['active' => false]);
+
+        $this->storeHotelCredential()
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.provider', ['Este fornecedor está inativo e não aceita novas credenciais.']);
+
+        $this->assertDatabaseCount('credentials', 1);
+        $this->putJson("/api/v1/credentials/{$uuid}", ['description' => 'Editada'])->assertOk();
+    }
+
     public function test_store_accepts_an_additional_service_type_of_the_provider(): void
     {
         $provider = Provider::factory()->create(['service_type' => 'airway']);

@@ -19,7 +19,12 @@ import { styled } from '../styles/theme'
 
 const ALL_PROVIDERS = 'all'
 
-const Layout = styled('div', { display: 'flex', flexDirection: 'column', height: '100dvh' })
+const Layout = styled('div', {
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100dvh',
+  '@mobile': { height: 'auto', minHeight: '100dvh' },
+})
 
 const Header = styled('header', {
   display: 'flex',
@@ -60,6 +65,7 @@ const Main = styled('main', {
   overflowY: 'auto',
   padding: '$10 $11',
   '@tablet': { padding: '$4' },
+  '@mobile': { overflowY: 'visible' },
 })
 
 const List = styled('ul', {

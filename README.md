@@ -91,6 +91,7 @@ extra ([ADR-12](docs/adr/0012-tipo-de-campo-cnpj.md)).
 | --- | --- | --- | --- |
 | `api/.env` | `DB_*` | banco do Compose | Conexão com o PostgreSQL |
 | `api/.env` | `MASK_SECRET_VALUES` | `true` | `false` devolve as senhas em texto puro. Use só localmente |
+| `api/.env` | `SANCTUM_EXPIRATION` | `480` | Validade do login, em minutos |
 | `api/.env` | `TRUSTED_PROXIES` | vazio | `*` quando a API está atrás de um proxy, como no Render |
 | `web/.env` | `VITE_API_URL` | `http://localhost:3000/api/v1` | Endereço da API, lido no build |
 
@@ -142,6 +143,8 @@ O front-end vai para a Vercel, a API para o Render e o banco para o Neon. O pass
 - **Validação em um só lugar:** as regras por tipo ficam em `ParameterValueValidator` na API e em `credentialForm.ts`
   no front-end ([ADR-11](docs/adr/0011-estrategia-de-validacao-de-input-type.md)).
 - **Login limitado:** 10 tentativas por minuto para o mesmo e-mail e IP; depois disso, a API responde `429`.
+- **Fornecedor inativo:** não recebe credenciais novas (`422`), mas as que já existem continuam editáveis
+  ([ADR-13](docs/adr/0013-fornecedor-inativo.md)).
 
 ### Limitações conhecidas
 

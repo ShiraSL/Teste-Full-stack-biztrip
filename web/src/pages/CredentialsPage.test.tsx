@@ -130,6 +130,21 @@ describe('CredentialsPage', () => {
     expect(readSession()).toBeNull()
   })
 
+  it('mostra um único aviso quando a sessão expira ao inativar', async () => {
+    trackList(() => makePage([makeCredential()]))
+    server.use(
+      http.patch(`${API}/credentials/:uuid/inactive`, () =>
+        HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 }),
+      ),
+    )
+    const actor = renderApp()
+
+    await actor.click(await screen.findByRole('switch'))
+
+    expect(await screen.findByText('Sua sessão expirou. Entre novamente.')).toBeInTheDocument()
+    expect(screen.queryByText('Unauthenticated.')).not.toBeInTheDocument()
+  })
+
   it('sai mesmo com a API fora do ar', async () => {
     server.use(http.post(`${API}/logout`, () => HttpResponse.error()))
     const actor = renderApp()

@@ -69,6 +69,18 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
+    public function test_token_expires_after_the_configured_time(): void
+    {
+        $token = User::factory()->create()->createToken('api')->plainTextToken;
+
+        $this->travel(479)->minutes();
+        $this->withToken($token)->getJson('/api/v1/me')->assertOk();
+
+        $this->app['auth']->forgetGuards();
+        $this->travel(2)->minutes();
+        $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
     #[TestWith(['POST', '/logout'])]
     #[TestWith(['GET', '/me'])]
     #[TestWith(['GET', '/providers'])]

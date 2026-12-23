@@ -107,6 +107,8 @@ export function CredentialFormModal({ credential, onClose, onCreated }: Credenti
   }
 
   const showApiError = (error: unknown, sentKeys: string[]) => {
+    if (error instanceof ApiError && error.status === 401) return
+
     const { fieldErrors, otherMessages } = mapApiErrors(error instanceof ApiError ? error.errors : {}, sentKeys)
 
     fieldErrors.forEach(({ path, message }, index) => setError(path, { message }, { shouldFocus: index === 0 }))

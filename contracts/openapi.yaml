@@ -163,6 +163,9 @@ paths:
         `credential_parameter_uuid` deve pertencer ao fornecedor da rota e não pode se repetir.
         Parâmetros opcionais omitidos voltam em `credential_values` com `value: null`, e podem ser
         preenchidos depois pelo `PUT` (ADR-07).
+
+        Um fornecedor sem parâmetros aceita `parameters: []`. Um fornecedor inativo responde `422`,
+        com o erro em `errors.provider` (ADR-13).
       requestBody:
         required: true
         content:

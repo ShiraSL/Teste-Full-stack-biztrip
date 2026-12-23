@@ -24,7 +24,7 @@ class StoreCredentialRequest extends FormRequest
         return [
             'description' => ['required', 'string', 'max:255'],
             'service_type' => ['required', 'string', Rule::in($this->provider()->supportedServiceTypes())],
-            'parameters' => ['required', 'array', 'list'],
+            'parameters' => ['present', 'array', 'list'],
             'parameters.*' => ['array'],
             'parameters.*.credential_parameter_uuid' => ['required', 'string', 'distinct:ignore_case'],
             'parameters.*.value' => ['present'],
@@ -38,6 +38,10 @@ class StoreCredentialRequest extends FormRequest
     {
         return [
             function (Validator $validator) use ($valueValidator): void {
+                if (! $this->provider()->active) {
+                    $validator->errors()->add('provider', 'Este fornecedor está inativo e não aceita novas credenciais.');
+                }
+
                 if ($validator->errors()->hasAny(['parameters', 'parameters.*'])) {
                     return;
                 }

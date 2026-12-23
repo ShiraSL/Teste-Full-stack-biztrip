@@ -12,3 +12,4 @@
 - [ADR-10 — Autenticação e Logout](0010-autenticacao-e-logout.md)
 - [ADR-11 — Estratégia de Validação de input_type](0011-estrategia-de-validacao-de-input-type.md)
 - [ADR-12 — Tipo de campo cnpj (extra)](0012-tipo-de-campo-cnpj.md)
+- [ADR-13 — Fornecedor inativo](0013-fornecedor-inativo.md)

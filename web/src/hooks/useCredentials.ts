@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { errorMessage } from '../api/client'
+import { ApiError, errorMessage } from '../api/client'
 import { createCredential, listCredentials, setCredentialActive, updateCredential } from '../api/endpoints'
 import type {
   CreateCredentialPayload,
@@ -29,7 +29,11 @@ export function useSetCredentialActive() {
       toast.success(`Credencial "${credential.description}" ${active ? 'ativada' : 'inativada'}.`)
       await queryClient.invalidateQueries(['credentials'])
     },
-    onError: (error) => toast.error(errorMessage(error)),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 401) return
+
+      toast.error(errorMessage(error))
+    },
   })
 }
 
