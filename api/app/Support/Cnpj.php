@@ -2,19 +2,15 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Str;
-
 /**
- * Aceita o CNPJ numérico e o alfanumérico, com ou sem pontuação.
+ * Aceita o CNPJ numérico, com ou sem pontuação (ADR-12).
  */
 class Cnpj
 {
-    private const FORMAT = '/^[A-Z0-9]{2}\.?[A-Z0-9]{3}\.?[A-Z0-9]{3}\/?[A-Z0-9]{4}-?[0-9]{2}$/D';
+    private const FORMAT = '/^\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}$/D';
 
     public static function isValid(string $value): bool
     {
-        $value = Str::upper($value);
-
         if (preg_match(self::FORMAT, $value) !== 1) {
             return false;
         }
@@ -33,14 +29,14 @@ class Cnpj
     }
 
     /**
-     * Módulo 11 com pesos de 2 a 9, da direita para a esquerda. Letras valem o código ASCII menos 48.
+     * Módulo 11 com pesos de 2 a 9, da direita para a esquerda.
      */
-    private static function checkDigit(string $characters): int
+    private static function checkDigit(string $digits): int
     {
         $sum = 0;
 
-        foreach (str_split(strrev($characters)) as $index => $character) {
-            $sum += (ord($character) - 48) * ($index % 8 + 2);
+        foreach (str_split(strrev($digits)) as $index => $digit) {
+            $sum += (int) $digit * ($index % 8 + 2);
         }
 
         $remainder = $sum % 11;

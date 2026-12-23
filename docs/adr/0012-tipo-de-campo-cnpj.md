@@ -6,8 +6,9 @@
 ## Decisão
 
 Acrescentar `cnpj` aos valores de `input_type`. A API e o front-end conferem os dígitos verificadores, com ou sem
-pontuação, e aceitam o CNPJ numérico e o alfanumérico. O formulário aplica
-a pontuação durante a digitação; a API salva o valor como recebe.
+pontuação. O formulário só aceita números e aplica a pontuação durante a digitação; a API salva o valor como recebe.
+
+O CNPJ alfanumérico não é aceito, por decisão do responsável pelo projeto.
 
 Os cinco tipos do desafio (`text`, `password`, `number`, `email`, `url`) continuam iguais.
 

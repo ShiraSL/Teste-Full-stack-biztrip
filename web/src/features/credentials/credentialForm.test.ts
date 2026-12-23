@@ -28,7 +28,6 @@ describe('buildDynamicSchema', () => {
     ['url', 'https://example.com/cb?x=1'],
     ['cnpj', '12.345.678/0001-95'],
     ['cnpj', '12345678000195'],
-    ['cnpj', '12.abc.345/01de-35'],
   ])('aceita %s com "%s"', async (inputType, value) => {
     expect(await isValid(inputType, value)).toBe(true)
   })
@@ -41,7 +40,7 @@ describe('buildDynamicSchema', () => {
     ['url', 'nao-e-url'],
     ['url', 'ftp://example.com'],
     ['cnpj', '12.345.678/0001-90'],
-    ['cnpj', '12.ABC.345/01DE-36'],
+    ['cnpj', '12.ABC.345/01DE-35'],
     ['cnpj', '00000000000000'],
     ['cnpj', '123'],
   ])('rejeita %s com "%s"', async (inputType, value) => {

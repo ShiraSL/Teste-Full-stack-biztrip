@@ -38,6 +38,7 @@ export function DynamicField({ field, registration, error }: DynamicFieldProps) 
             <Input
               {...props}
               type="text"
+              inputMode="numeric"
               autoComplete="off"
               placeholder="00.000.000/0000-00"
               onChange={(event) => {

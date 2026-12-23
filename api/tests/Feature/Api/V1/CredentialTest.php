@@ -98,7 +98,7 @@ class CredentialTest extends TestCase
     #[TestWith(['url', 'nao-e-url', 'O campo Campo deve ser uma URL válida, com http:// ou https://.'])]
     #[TestWith(['url', 'ftp://example.com', 'O campo Campo deve ser uma URL válida, com http:// ou https://.'])]
     #[TestWith(['cnpj', '12.345.678/0001-90', 'O campo Campo deve ser um CNPJ válido.'])]
-    #[TestWith(['cnpj', '12.ABC.345/01DE-36', 'O campo Campo deve ser um CNPJ válido.'])]
+    #[TestWith(['cnpj', '12.ABC.345/01DE-35', 'O campo Campo deve ser um CNPJ válido.'])]
     #[TestWith(['cnpj', '00000000000000', 'O campo Campo deve ser um CNPJ válido.'])]
     #[TestWith(['cnpj', '123', 'O campo Campo deve ser um CNPJ válido.'])]
     #[TestWith(['text', '   ', 'O campo Campo é obrigatório.'])]
@@ -117,7 +117,6 @@ class CredentialTest extends TestCase
     #[TestWith(['url', ' https://example.com/cb ', 'https://example.com/cb'])]
     #[TestWith(['cnpj', ' 12.345.678/0001-95 ', '12.345.678/0001-95'])]
     #[TestWith(['cnpj', '12345678000195', '12345678000195'])]
-    #[TestWith(['cnpj', '12.ABC.345/01DE-35', '12.ABC.345/01DE-35'])]
     public function test_store_accepts_values_that_match_the_input_type(string $type, mixed $value, string $stored): void
     {
         $this->storeSingleParameter($type, $value)
