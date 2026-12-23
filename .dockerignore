@@ -1,0 +1,14 @@
+*
+!api
+!contracts
+api/vendor
+api/node_modules
+api/tests
+api/.env
+api/.claude
+api/storage/logs/*
+api/storage/framework/cache/data/*
+api/storage/framework/sessions/*
+api/storage/framework/views/*
+api/bootstrap/cache/*
+api/database/*.sqlite

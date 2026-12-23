@@ -1,0 +1,31 @@
+# Imagem de produção. O contexto é a raiz do repositório, por causa de contracts/.
+FROM composer:2 AS vendor
+
+WORKDIR /app
+COPY api/composer.json api/composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress --ignore-platform-reqs
+COPY api/ ./
+RUN composer dump-autoload --no-dev --optimize --no-scripts
+
+FROM dunglas/frankenphp:1-php8.3-alpine
+
+RUN install-php-extensions pdo_pgsql intl opcache pcntl \
+    && setcap -r /usr/local/bin/frankenphp \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+WORKDIR /app
+COPY --from=vendor /app ./
+COPY contracts/ /contracts/
+COPY api/docker-entrypoint.prod.sh /usr/local/bin/biztrip-entrypoint
+
+RUN chmod 755 /usr/local/bin/biztrip-entrypoint \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache /data /config
+
+USER www-data
+
+ENV PORT=10000
+EXPOSE 10000
+
+ENTRYPOINT ["biztrip-entrypoint"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]

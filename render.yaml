@@ -1,0 +1,47 @@
+# Blueprint do Render para a API. O passo a passo está em docs/deploy.md.
+services:
+  - type: web
+    name: biztrip-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./api/Dockerfile.prod
+    dockerContext: .
+    healthCheckPath: /up
+    buildFilter:
+      paths:
+        - api/**
+        - contracts/**
+        - render.yaml
+    envVars:
+      # Valores com `sync: false` são pedidos no painel e não ficam no repositório.
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: APP_NAME
+        value: Biztrip
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: pt_BR
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: cookie
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: TRUSTED_PROXIES
+        value: "*"

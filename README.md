@@ -82,6 +82,7 @@ Os tipos de campo aceitos são `text`, `password`, `number`, `email` e `url`.
 | --- | --- | --- | --- |
 | `api/.env` | `DB_*` | banco do Compose | Conexão com o PostgreSQL |
 | `api/.env` | `MASK_SECRET_VALUES` | `true` | `false` devolve as senhas em texto puro. Use só localmente |
+| `api/.env` | `TRUSTED_PROXIES` | vazio | `*` quando a API está atrás de um proxy, como no Render |
 | `web/.env` | `VITE_API_URL` | `http://localhost:3000/api/v1` | Endereço da API, lido no build |
 
 A `APP_KEY` criptografa os segredos salvos. Se ela for trocada, eles não poderão mais ser lidos.
@@ -107,6 +108,11 @@ npm run build-storybook
 
 Os testes da API usam SQLite em memória e não tocam no banco de desenvolvimento. Já o `gate-contract.sh` cria uma
 credencial chamada "Gate Contract Updated" nesse banco a cada execução.
+
+## Deploy
+
+O front-end vai para a Vercel, a API para o Render e o banco para o Neon. O passo a passo está em
+[`docs/deploy.md`](docs/deploy.md).
 
 ## Decisões principais
 
