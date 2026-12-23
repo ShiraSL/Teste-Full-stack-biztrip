@@ -442,7 +442,8 @@ components:
 
     InputType:
       type: string
-      enum: [text, password, number, email, url]
+      description: Os cinco primeiros são do desafio; `cnpj` é um extra, que confere os dígitos verificadores (ADR-12).
+      enum: [text, password, number, email, url, cnpj]
 
     CreateCredentialRequest:
       type: object

@@ -9,6 +9,7 @@ enum InputType: string
     case Number = 'number';
     case Email = 'email';
     case Url = 'url';
+    case Cnpj = 'cnpj';
 
     public function isSecret(): bool
     {

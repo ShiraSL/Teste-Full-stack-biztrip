@@ -74,11 +74,12 @@ $provider = App\Models\Provider::create([
     'name' => 'LocaFast', 'slug' => 'locafast', 'logo' => 'https://example.com/logo.png', 'service_type' => 'rental',
 ]);
 $provider->parameters()->create([
-    'title' => 'CNPJ', 'description' => 'CNPJ da locadora', 'input_type' => 'text', 'required' => true, 'sort_order' => 1,
+    'title' => 'CNPJ', 'description' => 'CNPJ da locadora', 'input_type' => 'cnpj', 'required' => true, 'sort_order' => 1,
 ]);
 ```
 
-Os tipos de campo aceitos são `text`, `password`, `number`, `email` e `url`.
+Os tipos de campo aceitos são `text`, `password`, `number`, `email`, `url` e `cnpj`. Os cinco primeiros são do desafio, e `cnpj` é um
+extra ([ADR-12](docs/adr/0012-tipo-de-campo-cnpj.md)).
 
 ## Variáveis de ambiente
 

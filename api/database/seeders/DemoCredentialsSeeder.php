@@ -46,6 +46,7 @@ class DemoCredentialsSeeder extends Seeder
             InputType::Number => '12345',
             InputType::Email => 'contato@example.com',
             InputType::Url => 'https://example.com/callback',
+            InputType::Cnpj => '12.345.678/0001-95',
         };
     }
 }

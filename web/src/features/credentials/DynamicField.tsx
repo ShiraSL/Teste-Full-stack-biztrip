@@ -2,6 +2,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form'
 import { Field } from '../../components/Field'
 import { Input } from '../../components/Input'
 import { PasswordInput } from '../../components/PasswordInput'
+import { formatCnpjInput } from './cnpj'
 import type { DynamicFormField } from './credentialForm'
 
 interface DynamicFieldProps {
@@ -28,6 +29,21 @@ export function DynamicField({ field, registration, error }: DynamicFieldProps) 
               hasStoredValue={hasStoredSecret}
               autoComplete="new-password"
               placeholder={hasStoredSecret ? '••••••••' : undefined}
+            />
+          )
+        }
+
+        if (inputType === 'cnpj') {
+          return (
+            <Input
+              {...props}
+              type="text"
+              autoComplete="off"
+              placeholder="00.000.000/0000-00"
+              onChange={(event) => {
+                formatCnpjInput(event.currentTarget)
+                void registration.onChange(event)
+              }}
             />
           )
         }

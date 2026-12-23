@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\InputType;
 use App\Models\CredentialParameter;
+use App\Support\Cnpj;
 use Illuminate\Support\Str;
 
 /**
@@ -57,6 +58,9 @@ class ParameterValueValidator
             InputType::Url => Str::isUrl($normalized, ['http', 'https'])
                 ? null
                 : "O campo {$parameter->title} deve ser uma URL válida, com http:// ou https://.",
+            InputType::Cnpj => Cnpj::isValid($normalized)
+                ? null
+                : "O campo {$parameter->title} deve ser um CNPJ válido.",
         };
     }
 

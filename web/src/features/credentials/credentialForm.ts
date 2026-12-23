@@ -6,6 +6,7 @@ import type {
   InputType,
   UpdateCredentialPayload,
 } from '../../api/types'
+import { isCnpj } from './cnpj'
 
 export interface CredentialFormValues {
   provider: string
@@ -68,6 +69,7 @@ const FORMAT_RULES: Record<InputType, { isValid: (value: string) => boolean; des
   number: { isValid: (value) => NUMERIC.test(value), description: 'um número válido' },
   email: { isValid: (value) => EMAIL.test(value), description: 'um e-mail válido' },
   url: { isValid: isHttpUrl, description: 'uma URL válida, com http:// ou https://' },
+  cnpj: { isValid: isCnpj, description: 'um CNPJ válido' },
 }
 
 function valueSchema({ parameter, hasStoredSecret }: DynamicFormField): Schema<string> {

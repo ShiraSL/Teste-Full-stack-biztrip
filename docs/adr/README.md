@@ -11,3 +11,4 @@
 - [ADR-09 — Fixação de stack no Front-end](0009-fixacao-de-stack-no-front-end.md)
 - [ADR-10 — Autenticação e Logout](0010-autenticacao-e-logout.md)
 - [ADR-11 — Estratégia de Validação de input_type](0011-estrategia-de-validacao-de-input-type.md)
+- [ADR-12 — Tipo de campo cnpj (extra)](0012-tipo-de-campo-cnpj.md)

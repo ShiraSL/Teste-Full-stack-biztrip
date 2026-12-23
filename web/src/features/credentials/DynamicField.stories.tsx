@@ -63,3 +63,7 @@ export const OptionalEmail: Story = {
     }),
   },
 }
+
+export const Cnpj: Story = {
+  args: { field: makeField({ title: 'CNPJ', description: 'CNPJ da agência na locadora', input_type: 'cnpj' }) },
+}

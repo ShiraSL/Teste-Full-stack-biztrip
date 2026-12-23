@@ -1,4 +1,4 @@
-export type InputType = 'text' | 'password' | 'number' | 'email' | 'url'
+export type InputType = 'text' | 'password' | 'number' | 'email' | 'url' | 'cnpj'
 
 export interface User {
   uuid: string
